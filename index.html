@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paris — A Few Nights in the Marais</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root{
+    --ink:#1b2228; --ink-soft:#39434c; --cream:#f4f2ee; --cream-2:#e9e5dc;
+    --paper:#fbfaf6; --brass:#b0863e; --brass-2:#caa75e; --teal:#1f6f6b;
+    --rose:#9c5b53; --line:#dcd6c8; --muted:#8a8272;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--cream); color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; line-height:1.55;}
+  a{color:var(--teal); text-decoration:none; border-bottom:1px solid rgba(31,111,107,.3);}
+  a:hover{border-bottom-color:var(--teal);}
+  header.masthead{background:var(--ink); color:var(--cream); padding:34px 24px 26px; text-align:center; border-bottom:4px solid var(--brass);}
+  .masthead .eyebrow{letter-spacing:.34em; text-transform:uppercase; font-size:12px; color:var(--brass-2); font-family:Helvetica,Arial,sans-serif;}
+  .masthead h1{margin:.25em 0 .15em; font-size:36px; font-weight:600; letter-spacing:.02em;}
+  .masthead .sub{color:#cfd6d3; font-size:15px;}
+  .masthead .party{margin-top:10px; font-size:13px; color:#aeb8b4; font-family:Helvetica,Arial,sans-serif;}
+  nav.daynav{position:sticky; top:0; z-index:1000; background:var(--paper); border-bottom:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:10px 12px; box-shadow:0 2px 10px rgba(0,0,0,.05);}
+  nav.daynav a{font-family:Helvetica,Arial,sans-serif; font-size:12.5px; letter-spacing:.04em; color:var(--ink-soft);
+    border:1px solid var(--line); border-radius:999px; padding:6px 13px; background:#fff;}
+  nav.daynav a:hover{background:var(--ink); color:var(--cream); border-color:var(--ink);}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px;}
+  .intro{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:20px 0 4px; font-size:14px; color:var(--ink-soft);}
+  .intro b{font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--brass);}
+  .pill{display:inline-block; font-family:Helvetica,Arial,sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; color:#fff; white-space:nowrap;}
+  .pill.flex{background:var(--teal);}
+  .pill.club{background:var(--rose);}
+  .pill.optional{background:#a59b86;}
+  section.day{padding:26px 0 10px; border-top:1px solid var(--line); margin-top:18px;}
+  .day-head{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:4px;}
+  .day-head .num{font-family:Helvetica,Arial,sans-serif; font-size:12px; letter-spacing:.2em; color:var(--brass); text-transform:uppercase;}
+  .day-head h2{margin:0; font-size:26px; font-weight:600;}
+  .day-summary{color:var(--ink-soft); font-size:15px; margin:2px 0 20px; font-style:italic;}
+  .day-grid{display:grid; grid-template-columns:1fr 360px; gap:22px; align-items:start;}
+  .day-map{position:sticky; top:64px;}
+  .lmap{height:560px; border-radius:12px; border:1px solid var(--line); overflow:hidden; background:#e8e4d8;}
+  .maphint{font-family:Helvetica,Arial,sans-serif; font-size:11px; color:var(--muted); text-align:center; margin-top:7px;}
+  .leaflet-popup-content{font-family:Helvetica,Arial,sans-serif; font-size:12.5px;}
+  .block{margin:0 0 16px; background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .block-head{display:flex; align-items:center; gap:10px; padding:11px 18px; background:var(--cream-2); border-bottom:1px solid var(--line);}
+  .block-head .pod{font-family:Helvetica,Arial,sans-serif; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink);}
+  .block-head .pod .clock{color:var(--muted); font-weight:400; letter-spacing:.04em; margin-left:6px;}
+  .item{padding:16px; border-bottom:1px dashed var(--line);}
+  .item:last-child{border-bottom:none;}
+  .item h3{margin:0 0 5px; font-size:17px; font-weight:600;}
+  .item .meta{font-family:Helvetica,Arial,sans-serif; font-size:12px; color:var(--muted); margin:0 0 8px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center;}
+  .item p{margin:0 0 8px; font-size:14px; color:var(--ink-soft);}
+  .item .line{font-size:13px; margin:5px 0 0;}
+  .item .line b{font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--brass); margin-right:6px;}
+  footer{text-align:center; padding:26px 20px 40px; color:var(--muted); font-size:12.5px; font-family:Helvetica,Arial,sans-serif;}
+  @media(max-width:900px){ .day-grid{grid-template-columns:1fr;} .day-map{position:static;} .lmap{height:320px;} }
+  @media(max-width:640px){ .masthead h1{font-size:28px;} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="eyebrow">Paris · Le Marais · August 2026</div>
+  <h1>A Few Nights in the Marais</h1>
+  <div class="sub">Bars, cocktails &amp; one big night — for Dean &amp; the guys, in town till Sunday</div>
+  <div class="party">Three in the Marais · everything walk-in unless noted</div>
+</header>
+
+<nav class="daynav">
+  <a href="#hood">In the Marais</a>
+  <a href="#big">The big night out</a>
+  <a href="#dinner">Dinner into the night</a>
+  <a href="#wild">Wildcards</a>
+</nav>
+
+<div class="wrap">
+
+  <div class="intro">
+    <b>How to use this</b> &nbsp;You're based in the Marais, so the first list is all a short walk from your door — start there for drinks and to feel out the night. The second list is for when you want a proper night out with a dance floor, and the third is a stylish dinner that rolls straight into a club. Most DJ/club nights run Thursday–Saturday, which is your window. All walk-in unless a booking is flagged.
+  </div>
+
+  <!-- IN THE MARAIS -->
+  <section class="day" id="hood">
+    <div class="day-head"><span class="num">Home turf</span><h2>In the Marais — walk out the door</h2></div>
+    <p class="day-summary">Your backyard: cool bars, top cocktails, and a couple of terraces where the night finds you. All within a few minutes of a Marais base.</p>
+    <div class="day-grid">
+      <div class="day-main">
+        <div class="block">
+          <div class="block-head"><span class="pod">Bars &amp; cocktails</span></div>
+          <div class="item">
+            <h3>La Perle</h3>
+            <div class="meta"><span class="pill flex">Café-bar · scene</span><span>78 rue Vieille-du-Temple, 3rd</span></div>
+            <p>The Marais anchor — a fashion-and-locals café-bar that packs out and spills into the street by 8pm. The easiest place to start, have a few, and actually meet people. Casual, buzzy, quintessentially Marais.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=La%20Perle%2078%20rue%20Vieille%20du%20Temple%20Paris" target="_blank">78 rue Vieille-du-Temple</a></p>
+          </div>
+          <div class="item">
+            <h3>The Cambridge Public House</h3>
+            <div class="meta"><span class="pill flex">Cocktail bar</span><span>8 rue de Poitou, 3rd</span></div>
+            <p>A craft-cocktail pub ranked around #20 in the World's 50 Best Bars — warm, unpretentious, seriously good drinks (and British bar snacks). The move for a proper cocktail session before things get loud.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=The%20Cambridge%20Public%20House%208%20rue%20de%20Poitou%20Paris" target="_blank">8 rue de Poitou</a></p>
+          </div>
+          <div class="item">
+            <h3>La Patate Douce</h3>
+            <div class="meta"><span class="pill flex">Radio bar · dancing</span><span>3 rue Borda, 3rd</span><span>DJs from 9pm</span></div>
+            <p>A brand-new Marais bar built around an indie web-radio station — DJs on the decks from 9pm nightly and tables that get pushed aside. Tequila-leaning cocktails, young crowd, works any night of the week.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=La%20Patate%20Douce%20bar%203%20rue%20Borda%20Paris" target="_blank">3 rue Borda</a></p>
+          </div>
+          <div class="item">
+            <h3>Serpent à Plumes</h3>
+            <div class="meta"><span class="pill flex">Cocktails + jazz cellar</span><span>24 Place des Vosges, 4th</span></div>
+            <p>Cocktails on gorgeous Place des Vosges up top, a jazz club in the cave below — cool crowd, live music, one address that takes you from drinks to dancing. Best on a weekend.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Serpent%20%C3%A0%20Plume%2024%20Place%20des%20Vosges%20Paris" target="_blank">24 Place des Vosges</a></p>
+          </div>
+          <div class="item">
+            <h3>Le Saint-Gervais &amp; Le Progrès</h3>
+            <div class="meta"><span class="pill flex">Corner terraces</span><span>Haut-Marais, 3rd</span></div>
+            <p>Two classic Marais corner bar-terraces for a first, casual drink and people-watching: <strong>Le Saint-Gervais</strong> (96 rue Vieille-du-Temple) and <strong>Le Progrès</strong> (1 rue de Bretagne, by the Marché des Enfants Rouges). Cheap-ish, buzzy, no plan required.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Le%20Saint-Gervais%2096%20rue%20Vieille%20du%20Temple%20Paris" target="_blank">Saint-Gervais</a> · <a href="https://www.google.com/maps/search/?api=1&query=Le%20Progr%C3%A8s%201%20rue%20de%20Bretagne%20Paris" target="_blank">Le Progrès</a></p>
+          </div>
+          <div class="item">
+            <h3>Bambino</h3>
+            <div class="meta"><span class="pill flex">Vinyl bar · dancing</span><span>25 rue Saint-Sébastien, 11th</span></div>
+            <p>Just east of the Marais — a tiny audiophile bar with a wall of records and a killer sound system that turns into a dance floor late. One of the coolest small rooms in the city; get there before it's slammed.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Bambino%2025%20rue%20Saint-S%C3%A9bastien%20Paris" target="_blank">25 rue Saint-Sébastien</a></p>
+          </div>
+        </div>
+      </div>
+      <aside class="day-map"><div id="mapHood" class="lmap"></div><div class="maphint">All a short walk in / around the Marais.</div></aside>
+    </div>
+  </section>
+
+  <!-- BIG NIGHT -->
+  <section class="day" id="big">
+    <div class="day-head"><span class="num">Go big</span><h2>The big night out</h2></div>
+    <p class="day-summary">When you want a rooftop, a view, and a real dance floor. Thursday–Saturday is prime.</p>
+    <div class="day-grid">
+      <div class="day-main">
+        <div class="block">
+          <div class="block-head"><span class="pod">Rooftop &amp; clubs</span></div>
+          <div class="item">
+            <h3>Bonnie <span style="font-weight:400;color:var(--muted);font-size:14px;">— the move</span></h3>
+            <div class="meta"><span class="pill club">Rooftop bar + club</span><span>SO/ Paris, 4th · on the Seine</span></div>
+            <p>The rooftop bar-and-club on the 15th–16th floors of the SO/ Paris hotel, right on the Seine at the edge of the Marais — glass rooftop, 360° views of the Eiffel Tower and Notre-Dame, DJ, dressed-up crowd. The single best "three guys out on the town" night. Worth booking a table if you want to sit.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Bonnie%20SO%20Paris%2010%20rue%20Agrippa%20d%27Aubign%C3%A9%20Paris" target="_blank">SO/ Paris · 10 rue Agrippa d'Aubigné</a></p>
+          </div>
+          <div class="item">
+            <h3>Le Comptoir Général</h3>
+            <div class="meta"><span class="pill flex">Eclectic bar · DJ</span><span>80 quai de Jemmapes, 10th</span></div>
+            <p>Down a passage off the Canal Saint-Martin — a huge, eccentric "ghetto museum" bar: jungle decor, African-inspired cocktails, DJ nights on weekends. Great for a group, easy energy, always a scene.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Le%20Comptoir%20G%C3%A9n%C3%A9ral%2080%20quai%20de%20Jemmapes%20Paris" target="_blank">80 quai de Jemmapes</a></p>
+          </div>
+          <div class="item">
+            <h3>Le Flirt</h3>
+            <div class="meta"><span class="pill club">Cocktail bar + club</span><span>Saint-Germain, 6th</span><span>DJs Thu–Sat to 4am</span></div>
+            <p>A chic cocktail bar up front, an intimate audiophile club behind, DJs Thursday to Saturday till 4am. The Left Bank option for when you want to keep dancing late.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Le%20Flirt%203%20passage%20de%20la%20Petite%20Boucherie%20Paris" target="_blank">passage de la Petite Boucherie</a></p>
+          </div>
+          <div class="item">
+            <h3>Grand Amour — the BookBar</h3>
+            <div class="meta"><span class="pill flex">Hotel bar · DJ</span><span>18 rue de la Fidélité, 10th</span><span>DJ Thu–Sat</span></div>
+            <p>The Hôtel Amour group's 10th spot: mirrored restaurant and a hidden library-bar with a sound system and DJ sets Thursday–Saturday. Arty, single-friendly, low-key-cool.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Grand%20Amour%20H%C3%B4tel%2018%20rue%20de%20la%20Fid%C3%A9lit%C3%A9%20Paris" target="_blank">18 rue de la Fidélité</a></p>
+          </div>
+        </div>
+      </div>
+      <aside class="day-map"><div id="mapBig" class="lmap"></div><div class="maphint">Bonnie is closest (Marais/Seine); the rest are a short ride.</div></aside>
+    </div>
+  </section>
+
+  <!-- DINNER -->
+  <section class="day" id="dinner">
+    <div class="day-head"><span class="num">Eat + stay</span><h2>Dinner that becomes the night</h2></div>
+    <p class="day-summary">Dress up, eat well, don't leave.</p>
+    <div class="block">
+      <div class="item">
+        <h3>Cassaro's</h3>
+        <div class="meta"><span class="pill club">Glam Italian · club below</span><span>25 rue de Buci, 6th</span><span>to 2am · book ahead</span></div>
+        <p>A 1960s-Milan dolce-vita Italian (Costes/Beaumarly group) — olive velvet, Murano chandeliers, big plates of pasta, negronis and Barolo — with a club in the basement open till 2am. Have a proper dinner, then go straight downstairs. A great dressed-up anchor for the three of you; reserve the table.</p>
+        <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Cassaro%27s%2025%20rue%20de%20Buci%20Paris" target="_blank">25 rue de Buci</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WILDCARDS -->
+  <section class="day" id="wild">
+    <div class="day-head"><span class="num">If the mood's different</span><h2>Wildcards</h2></div>
+    <p class="day-summary">Not everyone's taste — but they do exactly what they say.</p>
+    <div class="day-grid">
+      <div class="day-main">
+        <div class="block">
+          <div class="block-head"><span class="pod">Two curveballs</span></div>
+          <div class="item">
+            <h3>Deflower</h3>
+            <div class="meta"><span class="pill optional">Champs club · bottle service</span><span>23 rue de Ponthieu, 8th</span></div>
+            <p>Off the Champs-Élysées — a flashy club-bar with bottle-service energy and a dressed-up crowd. If the guys want the glossy, big-spend Paris club night, this is built for exactly that.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Deflower%2023%20rue%20de%20Ponthieu%20Paris" target="_blank">23 rue de Ponthieu</a></p>
+          </div>
+          <div class="item">
+            <h3>Little Temple Bar</h3>
+            <div class="meta"><span class="pill optional">Irish sports pub</span><span>12 rue Princesse, 6th</span></div>
+            <p>A rowdy Dublin-style pub in Saint-Germain — beer, shots, match screens, live music. Not fancy, but the spot if they want to catch a game and keep it loose.</p>
+            <p class="line"><b>Map</b><a href="https://www.google.com/maps/search/?api=1&query=Little%20Temple%20Bar%2012%20rue%20Princesse%20Paris" target="_blank">12 rue Princesse</a></p>
+          </div>
+        </div>
+      </div>
+      <aside class="day-map"><div id="mapWild" class="lmap"></div><div class="maphint">Both are off in the west — a ride from the Marais.</div></aside>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div>Paris — a Marais weekend · everything walk-in unless a booking is noted · most club nights run Thu–Sat.</div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  function buildMap(id, pts){
+    try{
+      var el = document.getElementById(id); if(!el) return;
+      var map = L.map(id, {scrollWheelZoom:false});
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+      var group = [];
+      pts.forEach(function(p){
+        L.marker([p[0], p[1]]).bindPopup('<b>'+p[2]+'</b>').addTo(map);
+        group.push([p[0], p[1]]);
+      });
+      map.fitBounds(group, {padding:[34,34]});
+    }catch(e){}
+  }
+  window.addEventListener('load', function(){
+    buildMap('mapHood', [
+      [48.85975,2.36051,'La Perle'],
+      [48.86143,2.36416,'The Cambridge Public House'],
+      [48.86611,2.35729,'La Patate Douce'],
+      [48.85613,2.3667,'Serpent à Plumes'],
+      [48.86046,2.3619,'Le Saint-Gervais'],
+      [48.8619,2.36416,'Le Progrès'],
+      [48.86135,2.36983,'Bambino']
+    ]);
+    buildMap('mapBig', [
+      [48.84998,2.36244,'Bonnie (SO/ Paris rooftop)'],
+      [48.87211,2.36518,'Le Comptoir Général'],
+      [48.85373,2.33579,'Le Flirt'],
+      [48.87454,2.35623,'Grand Amour — BookBar'],
+      [48.85366,2.33671,"Cassaro's"]
+    ]);
+    buildMap('mapWild', [
+      [48.87074,2.30927,'Deflower (Champs)'],
+      [48.85223,2.33447,'Little Temple Bar']
+    ]);
+  });
+</script>
+</body>
+</html>
